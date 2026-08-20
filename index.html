@@ -1,0 +1,1810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0">
+<title>StudyOS Pro</title>
+
+<!-- OCR ENGINE -->
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
+<style>
+*{box-sizing:border-box}
+:root{
+--bg:#f5f7fb;--card:#fff;--text:#182033;--muted:#6b7280;
+--primary:#5b5cf0;--primary2:#8b5cf6;--border:#e5e7eb;
+--good:#16a34a;--bad:#dc2626;--warning:#f59e0b;
+--shadow:0 12px 35px rgba(30,40,80,.09)
+}
+body.dark{
+--bg:#090d18;--card:#121827;--text:#f5f7ff;--muted:#9aa6bd;
+--border:#273149;--shadow:0 12px 35px rgba(0,0,0,.3)
+}
+*{scrollbar-width:thin}
+body{
+margin:0;background:var(--bg);color:var(--text);
+font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+transition:.2s
+}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.app{min-height:100vh}
+.sidebar{
+position:fixed;left:0;top:0;bottom:0;width:255px;
+background:var(--card);border-right:1px solid var(--border);
+padding:20px 14px;z-index:100;overflow:auto
+}
+.logo{font-size:25px;font-weight:900;padding:8px 12px 22px}
+.logo span{color:var(--primary)}
+.logo small{font-size:9px;color:var(--primary)}
+.nav button{
+display:block;width:100%;border:0;background:none;color:var(--muted);
+padding:12px 14px;border-radius:12px;text-align:left;
+font-weight:750;margin:3px 0
+}
+.nav button:hover,.nav button.active{
+background:#5b5cf015;color:var(--primary)
+}
+.main{
+margin-left:255px;max-width:1500px;padding:22px
+}
+.top{
+height:55px;display:flex;gap:12px;align-items:center;margin-bottom:25px
+}
+.search{flex:1}
+.search input,.input{
+width:100%;padding:13px 15px;border-radius:13px;
+border:1px solid var(--border);background:var(--card);
+color:var(--text);outline:none
+}
+.icon{
+width:45px;height:45px;border-radius:13px;border:1px solid var(--border);
+background:var(--card);color:var(--text)
+}
+.page{display:none}
+.page.active{display:block}
+h1{font-size:32px;margin:0 0 5px}
+h2{margin:0 0 6px}
+h3{margin:5px 0}
+.sub,.muted{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.card{
+background:var(--card);border:1px solid var(--border);
+border-radius:20px;padding:20px;box-shadow:var(--shadow)
+}
+.stat b{font-size:28px;display:block;margin:8px 0}
+.stat-title{color:var(--muted);font-size:13px}
+.section{margin-top:20px}
+.section-head{
+display:flex;align-items:center;justify-content:space-between;
+gap:10px;margin-bottom:12px
+}
+.btn{
+border:0;background:var(--primary);color:white;
+padding:11px 16px;border-radius:12px;font-weight:800
+}
+.btn:hover{filter:brightness(.95)}
+.btn.secondary{
+background:var(--card);color:var(--text);
+border:1px solid var(--border)
+}
+.btn.good{background:var(--good)}
+.btn.bad{background:var(--bad)}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin:15px 0}
+.progress{
+height:9px;background:var(--border);border-radius:20px;overflow:hidden
+}
+.progress i{
+display:block;height:100%;
+background:linear-gradient(90deg,var(--primary),var(--primary2))
+}
+.subject-grid,.exam-grid,.year-grid,.tool-grid,.chapter-grid{
+display:grid;grid-template-columns:repeat(3,1fr);gap:15px
+}
+.box{
+background:var(--card);border:1px solid var(--border);
+border-radius:18px;padding:18px;transition:.2s
+}
+.box:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.list{display:grid;gap:10px}
+.item{
+background:var(--card);border:1px solid var(--border);
+padding:15px;border-radius:15px;display:flex;
+align-items:center;justify-content:space-between;gap:12px
+}
+.item.done{opacity:.5;text-decoration:line-through}
+.badge{
+display:inline-block;background:#5b5cf015;color:var(--primary);
+padding:5px 9px;border-radius:20px;font-size:11px;font-weight:800
+}
+.empty{text-align:center;padding:35px;color:var(--muted)}
+.modal{
+display:none;position:fixed;inset:0;background:#0009;
+z-index:500;align-items:center;justify-content:center;padding:18px
+}
+.modal.show{display:flex}
+.modal-box{
+width:min(700px,100%);max-height:92vh;overflow:auto;
+background:var(--card);border-radius:22px;padding:22px
+}
+.form{display:grid;gap:12px}
+textarea.input{min-height:150px;resize:vertical}
+.timer{text-align:center;padding:35px}
+.timer-number{font-size:72px;font-weight:950;margin:22px 0}
+.mobile{display:none}
+.scan-layout{
+display:grid;grid-template-columns:1fr 1fr;gap:18px
+}
+.scan-area{
+border:2px dashed var(--border);border-radius:20px;
+padding:25px;text-align:center
+}
+.scan-img{
+max-width:100%;max-height:430px;border-radius:14px;
+display:none;margin:15px auto
+}
+.ocr-status{
+margin:15px 0;padding:12px;border-radius:12px;
+background:#5b5cf012;color:var(--primary)
+}
+.ocr-text{
+min-height:350px!important;line-height:1.6
+}
+.exam-icon{font-size:34px}
+.exam-card{cursor:pointer}
+.year-card{cursor:pointer;text-align:center}
+.year-card:hover{border-color:var(--primary)}
+.question{
+font-size:19px;font-weight:800;line-height:1.5;margin:18px 0
+}
+.option{
+display:block;width:100%;text-align:left;
+padding:14px;border:1px solid var(--border);
+background:var(--card);color:var(--text);
+border-radius:12px;margin:8px 0
+}
+.option.correct{background:#16a34a18;border-color:var(--good)}
+.option.wrong{background:#dc262618;border-color:var(--bad)}
+.chat{
+height:430px;overflow:auto;padding:10px;
+background:var(--bg);border-radius:16px
+}
+.msg{
+padding:12px 15px;border-radius:14px;
+margin:8px 0;max-width:85%
+}
+.msg.user{background:var(--primary);color:white;margin-left:auto}
+.msg.ai{background:var(--card);border:1px solid var(--border)}
+.quick-grid{
+display:grid;grid-template-columns:repeat(4,1fr);gap:10px
+}
+.quick{
+padding:15px;border:1px solid var(--border);
+background:var(--card);border-radius:14px;text-align:left;color:var(--text)
+}
+.calendar{
+display:grid;grid-template-columns:repeat(7,1fr);gap:5px
+}
+.day{
+padding:12px 5px;text-align:center;border:1px solid var(--border);
+border-radius:10px;background:var(--card)
+}
+.day.study{background:#5b5cf018;border-color:var(--primary)}
+.toast{
+position:fixed;right:18px;bottom:18px;
+background:#111827;color:#fff;padding:14px 17px;
+border-radius:13px;z-index:999;display:none
+}
+.toast.show{display:block}
+.hide{display:none!important}
+@media(max-width:950px){
+.sidebar{transform:translateX(-100%);transition:.25s}
+.sidebar.open{transform:translateX(0)}
+.main{margin-left:0}
+.mobile{display:block}
+.grid{grid-template-columns:repeat(2,1fr)}
+.subject-grid,.exam-grid,.year-grid,.tool-grid,.chapter-grid{grid-template-columns:repeat(2,1fr)}
+.scan-layout{grid-template-columns:1fr}
+}
+@media(max-width:580px){
+.main{padding:15px}
+.grid,.subject-grid,.exam-grid,.year-grid,.tool-grid,.chapter-grid{grid-template-columns:1fr}
+.quick-grid{grid-template-columns:repeat(2,1fr)}
+h1{font-size:27px}
+.timer-number{font-size:55px}
+}
+</style>
+</head>
+
+<body>
+
+<div class="sidebar" id="sidebar">
+<div class="logo">Study<span>OS</span> <small>PRO</small></div>
+
+<div class="nav">
+<button class="active" onclick="page('dashboard',this)">Dashboard</button>
+<button onclick="page('subjects',this)">Subjects</button>
+<button onclick="page('notes',this)">Notes</button>
+<button onclick="page('tasks',this)">Tasks</button>
+<button onclick="page('scanner',this)">Smart Scanner</button>
+<button onclick="page('pyq',this)">PYQ Centre</button>
+<button onclick="page('quiz',this)">Quiz Arena</button>
+<button onclick="page('flashcards',this)">Flashcards</button>
+<button onclick="page('timer',this)">Focus Timer</button>
+<button onclick="page('planner',this)">Study Planner</button>
+<button onclick="page('ai',this)">Study Assistant</button>
+<button onclick="page('progress',this)">Analytics</button>
+<button onclick="page('tools',this)">Tools</button>
+</div>
+</div>
+
+<div class="main">
+
+<div class="top">
+<button class="icon mobile" onclick="sidebar()">Menu</button>
+<div class="search">
+<input id="search" placeholder="Search everything..." oninput="searchAll()">
+</div>
+<button class="icon" onclick="toggleDark()">Theme</button>
+</div>
+
+<!-- DASHBOARD -->
+<section id="dashboard" class="page active">
+<h1 id="hello">Welcome back</h1>
+<p class="sub">Your complete digital study workspace.</p>
+
+<div class="grid">
+<div class="card stat">
+<div>Study streak</div>
+<b id="sStreak">0 days</b>
+<span class="stat-title">Keep going</span>
+</div>
+
+<div class="card stat">
+<div>Study time</div>
+<b id="sMinutes">0 min</b>
+<span class="stat-title">Total focused time</span>
+</div>
+
+<div class="card stat">
+<div>Tasks</div>
+<b id="sTasks">0</b>
+<span class="stat-title">Completed</span>
+</div>
+
+<div class="card stat">
+<div>Quiz accuracy</div>
+<b id="sAccuracy">0%</b>
+<span class="stat-title">Keep improving</span>
+</div>
+</div>
+
+<div class="section card">
+<div class="section-head">
+<h2>Today's goal</h2>
+<b id="goalPercent">0%</b>
+</div>
+<p class="muted">Target: 60 focused minutes</p>
+<div class="progress" style="margin-top:12px">
+<i id="goalProgress" style="width:0%"></i>
+</div>
+</div>
+
+<div class="section">
+<h2>Quick actions</h2>
+<div class="quick-grid">
+<button class="quick" onclick="openNote()">New note</button>
+<button class="quick" onclick="page('scanner')">Scan page</button>
+<button class="quick" onclick="page('pyq')">Practice PYQ</button>
+<button class="quick" onclick="page('timer')">Start focus</button>
+</div>
+</div>
+
+<div class="section">
+<div class="section-head">
+<h2>Pending work</h2>
+<button class="btn secondary" onclick="page('tasks')">All tasks</button>
+</div>
+<div id="dashboardTasks" class="list"></div>
+</div>
+</section>
+
+<!-- SUBJECTS -->
+<section id="subjects" class="page">
+<h1>Subjects</h1>
+<p class="sub">Organise your entire syllabus.</p>
+
+<div class="actions">
+<button class="btn" onclick="addSubject()">Add Subject</button>
+</div>
+
+<div id="subjectsGrid" class="subject-grid"></div>
+</section>
+
+<!-- NOTES -->
+<section id="notes" class="page">
+<h1>Smart Notes</h1>
+<p class="sub">Your notes are stored on this device.</p>
+<div class="actions">
+<button class="btn" onclick="openNote()">New Note</button>
+</div>
+<div id="notesList" class="list"></div>
+</section>
+
+<!-- TASKS -->
+<section id="tasks" class="page">
+<h1>Tasks</h1>
+<p class="sub">Assignments, homework and revision tasks.</p>
+<div class="actions">
+<button class="btn" onclick="addTask()">Add Task</button>
+</div>
+<div id="tasksList" class="list"></div>
+</section>
+
+<!-- SMART SCANNER -->
+<section id="scanner" class="page">
+<h1>Smart Scanner</h1>
+<p class="sub">Upload a photo of a book/page and OCR will read the printed text.</p>
+
+<div class="scan-layout">
+
+<div class="card scan-area">
+<h2>Image Scanner</h2>
+<p class="muted">For best results, use a clear, straight photo.</p>
+
+<input id="imageInput" type="file" accept="image/*" class="input"
+onchange="runOCR(event)" style="margin-top:15px">
+
+<img id="scanImage" class="scan-img">
+
+<div id="ocrStatus" class="ocr-status hide"></div>
+
+<div class="actions" style="justify-content:center">
+<button class="btn secondary" onclick="clearScanner()">Clear</button>
+<button class="btn secondary" onclick="readOCR()">Read Aloud</button>
+</div>
+</div>
+
+<div class="card">
+<h2>Detected Text</h2>
+<p class="muted">OCR output appears here.</p>
+
+<textarea id="ocrText" class="input ocr-text"
+placeholder="Upload a page to automatically detect its text..."></textarea>
+
+<div class="actions">
+<button class="btn" onclick="saveOCR()">Save as Note</button>
+<button class="btn secondary" onclick="makeSummary()">Make Revision Notes</button>
+</div>
+
+<div id="summaryBox"></div>
+</div>
+
+</div>
+</section>
+
+<!-- PYQ -->
+<section id="pyq" class="page">
+<h1>PYQ Centre</h1>
+<p class="sub">Choose what you are preparing for.</p>
+
+<div id="examChooser" class="card">
+<h2>What are you preparing for?</h2>
+<p class="muted">Choose an exam to explore the 2016–2025 year range.</p>
+<div id="examGrid" class="exam-grid" style="margin-top:18px"></div>
+</div>
+
+<div id="yearChooser" class="card hide" style="margin-top:18px">
+<div class="section-head">
+<div>
+<h2 id="chosenExam"></h2>
+<p class="muted">Choose a year</p>
+</div>
+<button class="btn secondary" onclick="backToExams()">Back</button>
+</div>
+
+<div id="yearGrid" class="year-grid"></div>
+<div id="pyqViewer" style="margin-top:18px"></div>
+</div>
+</section>
+
+<!-- QUIZ -->
+<section id="quiz" class="page">
+<h1>Quiz Arena</h1>
+<p class="sub">Test your memory instead of only reading.</p>
+
+<div class="card">
+<div class="section-head">
+<h2 id="quizTitle">Quick Science & Maths Quiz</h2>
+<b id="quizScore">0/0</b>
+</div>
+
+<div id="questionBox">
+<p class="question" id="question">Press Start to begin.</p>
+<div id="options"></div>
+</div>
+
+<button class="btn" onclick="startQuiz()">Start Quiz</button>
+</div>
+</section>
+
+<!-- FLASHCARDS -->
+<section id="flashcards" class="page">
+<h1>Flashcards</h1>
+<p class="sub">Use active recall for faster revision.</p>
+
+<div class="card" style="text-align:center">
+<span class="badge" id="fcCounter">0 / 0</span>
+<h2 id="fcFront" style="margin:30px 0">No cards yet</h2>
+<p id="fcBack" class="muted hide"></p>
+
+<div class="actions" style="justify-content:center">
+<button class="btn" onclick="flip()">Flip</button>
+<button class="btn secondary" onclick="nextFlashcard()">Next</button>
+<button class="btn secondary" onclick="newFlashcard()">Add Card</button>
+</div>
+</div>
+</section>
+
+<!-- TIMER -->
+<section id="timer" class="page">
+<h1>Focus Timer</h1>
+<p class="sub">Study without distractions.</p>
+
+<div class="card timer">
+<div class="badge">FOCUS MODE</div>
+<div class="timer-number" id="timerDisplay">25:00</div>
+
+<div class="actions" style="justify-content:center">
+<button class="btn" onclick="startTimer()">Start</button>
+<button class="btn secondary" onclick="pauseTimer()">Pause</button>
+<button class="btn secondary" onclick="resetTimer()">Reset</button>
+</div>
+
+<div class="actions" style="justify-content:center">
+<button class="btn secondary" onclick="timerSet(25)">25 min</button>
+<button class="btn secondary" onclick="timerSet(50)">50 min</button>
+<button class="btn secondary" onclick="timerSet(90)">90 min</button>
+</div>
+</div>
+</section>
+
+<!-- PLANNER -->
+<section id="planner" class="page">
+<h1>Study Planner</h1>
+<p class="sub">Build your daily study schedule.</p>
+
+<div class="card">
+<div class="form">
+<input id="planDate" type="date" class="input">
+<input id="planSubject" class="input" placeholder="Subject / chapter">
+<input id="planMinutes" type="number" class="input" placeholder="Study minutes">
+<button class="btn" onclick="addPlan()">Add Session</button>
+</div>
+</div>
+
+<div id="plansList" class="list" style="margin-top:15px"></div>
+</section>
+
+<!-- AI STYLE ASSISTANT -->
+<section id="ai" class="page">
+<h1>Study Assistant</h1>
+<p class="sub">A local study helper with useful study commands.</p>
+
+<div class="card">
+<div id="chat" class="chat">
+<div class="msg ai">Hello! Ask me things like "make a study plan", "explain photosynthesis", or "give revision tips".</div>
+</div>
+
+<div class="actions">
+<input id="chatInput" class="input" placeholder="Ask your study assistant..."
+onkeydown="if(event.key==='Enter')sendChat()">
+<button class="btn" onclick="sendChat()">Send</button>
+</div>
+
+<div class="actions">
+<button class="btn secondary" onclick="quickAI('Make me a study plan')">Study plan</button>
+<button class="btn secondary" onclick="quickAI('Give revision tips')">Revision tips</button>
+<button class="btn secondary" onclick="quickAI('Explain a difficult topic')">Explain topic</button>
+</div>
+</div>
+</section>
+
+<!-- ANALYTICS -->
+<section id="progress" class="page">
+<h1>Analytics</h1>
+<p class="sub">Understand your study habits.</p>
+
+<div class="grid">
+<div class="card stat"><div>Total study</div><b id="aMinutes">0</b><span class="stat-title">minutes</span></div>
+<div class="card stat"><div>Notes</div><b id="aNotes">0</b><span class="stat-title">created</span></div>
+<div class="card stat"><div>Tasks</div><b id="aTasks">0</b><span class="stat-title">completed</span></div>
+<div class="card stat"><div>Quiz</div><b id="aQuiz">0%</b><span class="stat-title">accuracy</span></div>
+</div>
+
+<div class="section card">
+<h2>Goal completion</h2>
+<div class="progress" style="margin-top:15px">
+<i id="analyticsBar" style="width:0%"></i>
+</div>
+</div>
+
+<div class="section card">
+<h2>Study history</h2>
+<div id="calendar" class="calendar" style="margin-top:15px"></div>
+</div>
+</section>
+
+<!-- TOOLS -->
+<section id="tools" class="page">
+<h1>Study Tools</h1>
+<p class="sub">Small tools that make studying easier.</p>
+
+<div class="tool-grid">
+
+<div class="box" onclick="openCalculator()">
+<h2>Calculator</h2>
+<p class="muted">Solve calculations quickly.</p>
+</div>
+
+<div class="box" onclick="speakOCR()">
+<h2>Text Reader</h2>
+<p class="muted">Read scanned text aloud.</p>
+</div>
+
+<div class="box" onclick="exportData()">
+<h2>Backup</h2>
+<p class="muted">Export your study data.</p>
+</div>
+
+<div class="box" onclick="importData()">
+<h2>Restore</h2>
+<p class="muted">Restore a previous backup.</p>
+</div>
+
+<div class="box" onclick="page('flashcards')">
+<h2>Memory Cards</h2>
+<p class="muted">Revise with flashcards.</p>
+</div>
+
+<div class="box" onclick="page('quiz')">
+<h2>Practice</h2>
+<p class="muted">Test yourself.</p>
+</div>
+</div>
+</section>
+
+</div>
+
+<!-- NOTE MODAL -->
+<div class="modal" id="noteModal">
+<div class="modal-box">
+<h2>Create Note</h2>
+
+<div class="form">
+<input id="noteTitle" class="input" placeholder="Title">
+<input id="noteSubject" class="input" placeholder="Subject">
+<textarea id="noteContent" class="input" placeholder="Write your note..."></textarea>
+
+<div class="actions">
+<button class="btn" onclick="saveNote()">Save</button>
+<button class="btn secondary" onclick="closeModal('noteModal')">Cancel</button>
+</div>
+</div>
+</div>
+</div>
+
+<!-- CALCULATOR -->
+<div class="modal" id="calcModal">
+<div class="modal-box">
+<h2>Calculator</h2>
+<input id="calcInput" class="input" placeholder="Example: 25*4+10">
+<h2 id="calcResult" style="margin-top:20px">Result</h2>
+<div class="actions">
+<button class="btn" onclick="calculate()">Calculate</button>
+<button class="btn secondary" onclick="closeModal('calcModal')">Close</button>
+</div>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===========================
+   STUDYOS PRO DATA
+=========================== */
+
+const STORAGE="studyos_pro_2026";
+
+let db=JSON.parse(localStorage.getItem(STORAGE)||"null")||{
+notes:[],
+tasks:[],
+subjects:[
+{name:"Mathematics",icon:"M"},
+{name:"Science",icon:"S"},
+{name:"English",icon:"E"}
+],
+flashcards:[],
+plans:[],
+minutes:0,
+streak:0,
+lastStudy:"",
+quizCorrect:0,
+quizTotal:0,
+history:{}
+};
+
+function saveDB(){
+localStorage.setItem(STORAGE,JSON.stringify(db));
+renderAll();
+}
+
+function toast(text){
+let t=document.getElementById("toast");
+t.textContent=text;
+t.classList.add("show");
+setTimeout(()=>t.classList.remove("show"),2300);
+}
+
+function esc(s){
+return String(s).replace(/[&<>"']/g,m=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",
+'"':"&quot;","'":"&#039;"
+}[m]));
+}
+
+function page(id,button){
+document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+
+document.querySelectorAll(".nav button").forEach(x=>x.classList.remove("active"));
+if(button)button.classList.add("active");
+
+document.getElementById("sidebar").classList.remove("open");
+
+if(id==="pyq")renderExams();
+renderAll();
+}
+
+function sidebar(){
+document.getElementById("sidebar").classList.toggle("open");
+}
+
+function closeModal(id){
+document.getElementById(id).classList.remove("show");
+}
+
+function toggleDark(){
+document.body.classList.toggle("dark");
+localStorage.setItem("studyos_dark",
+document.body.classList.contains("dark"));
+}
+
+/* ===========================
+   DASHBOARD
+=========================== */
+
+function renderDashboard(){
+
+document.getElementById("sStreak").textContent=db.streak+" days";
+document.getElementById("sMinutes").textContent=db.minutes+" min";
+
+let completed=db.tasks.filter(x=>x.done).length;
+
+document.getElementById("sTasks").textContent=completed;
+
+let accuracy=db.quizTotal?
+Math.round(db.quizCorrect/db.quizTotal*100):0;
+
+document.getElementById("sAccuracy").textContent=accuracy+"%";
+
+let pct=Math.min(100,Math.round(db.minutes/60*100));
+
+document.getElementById("goalProgress").style.width=pct+"%";
+document.getElementById("goalPercent").textContent=pct+"%";
+
+let pending=db.tasks.filter(x=>!x.done).slice(0,5);
+
+document.getElementById("dashboardTasks").innerHTML=
+pending.length?
+pending.map(t=>`
+<div class="item">
+<span>${esc(t.text)}</span>
+<button class="btn good" onclick="completeTask(${t.id})">Done</button>
+</div>
+`).join("")
+:
+`<div class="empty">No pending tasks.</div>`;
+}
+
+/* ===========================
+   SUBJECTS
+=========================== */
+
+function renderSubjects(){
+
+document.getElementById("subjectsGrid").innerHTML=
+db.subjects.map((s,i)=>`
+<div class="box">
+<div style="font-size:25px;font-weight:900">${esc(s.icon)}</div>
+<h3>${esc(s.name)}</h3>
+<p class="muted">
+${db.notes.filter(n=>n.subject===s.name).length} notes
+</p>
+
+<div class="actions">
+<button class="btn secondary"
+onclick="openNote('${esc(s.name)}')">
+New note
+</button>
+
+<button class="btn secondary"
+onclick="deleteSubject(${i})">
+Delete
+</button>
+</div>
+</div>
+`).join("");
+}
+
+function addSubject(){
+
+let name=prompt("Enter subject name:");
+
+if(!name)return;
+
+db.subjects.push({
+name:name.trim(),
+icon:name.trim().charAt(0).toUpperCase()
+});
+
+saveDB();
+toast("Subject added");
+}
+
+function deleteSubject(i){
+
+if(confirm("Delete subject?")){
+db.subjects.splice(i,1);
+saveDB();
+}
+}
+
+/* ===========================
+   NOTES
+=========================== */
+
+function openNote(subject=""){
+
+document.getElementById("noteTitle").value="";
+document.getElementById("noteSubject").value=subject;
+document.getElementById("noteContent").value="";
+
+document.getElementById("noteModal").classList.add("show");
+}
+
+function saveNote(){
+
+let title=document.getElementById("noteTitle").value.trim();
+let subject=document.getElementById("noteSubject").value.trim()||"General";
+let content=document.getElementById("noteContent").value.trim();
+
+if(!title||!content){
+toast("Enter title and content");
+return;
+}
+
+db.notes.unshift({
+id:Date.now(),
+title,
+subject,
+content,
+date:new Date().toLocaleString()
+});
+
+saveDB();
+closeModal("noteModal");
+toast("Note saved");
+}
+
+function renderNotes(){
+
+let q=document.getElementById("search").value.toLowerCase();
+
+let notes=db.notes.filter(n=>
+(n.title+" "+n.subject+" "+n.content)
+.toLowerCase().includes(q)
+);
+
+document.getElementById("notesList").innerHTML=
+notes.length?
+notes.map(n=>`
+<div class="item">
+<div style="flex:1">
+<span class="badge">${esc(n.subject)}</span>
+<h3>${esc(n.title)}</h3>
+<p class="muted">
+${esc(n.content.substring(0,220))}
+${n.content.length>220?"...":""}
+</p>
+</div>
+
+<div>
+<button class="btn secondary"
+onclick="viewNote(${n.id})">
+Open
+</button>
+
+<button class="btn secondary"
+onclick="deleteNote(${n.id})">
+Delete
+</button>
+</div>
+</div>
+`).join("")
+:
+`<div class="empty">No notes found.</div>`;
+}
+
+function viewNote(id){
+
+let n=db.notes.find(x=>x.id===id);
+
+if(n)alert(n.title+"\n\n"+n.content);
+}
+
+function deleteNote(id){
+
+if(confirm("Delete note?")){
+db.notes=db.notes.filter(x=>x.id!==id);
+saveDB();
+}
+}
+
+/* ===========================
+   TASKS
+=========================== */
+
+function addTask(){
+
+let text=prompt("Enter task:");
+
+if(!text)return;
+
+db.tasks.unshift({
+id:Date.now(),
+text,
+done:false
+});
+
+saveDB();
+toast("Task created");
+}
+
+function completeTask(id){
+
+let t=db.tasks.find(x=>x.id===id);
+
+if(!t)return;
+
+t.done=true;
+
+recordStudyDay();
+saveDB();
+
+toast("Task completed");
+}
+
+function deleteTask(id){
+
+db.tasks=db.tasks.filter(x=>x.id!==id);
+saveDB();
+}
+
+function renderTasks(){
+
+let q=document.getElementById("search").value.toLowerCase();
+
+let arr=db.tasks.filter(x=>
+x.text.toLowerCase().includes(q)
+);
+
+document.getElementById("tasksList").innerHTML=
+arr.length?
+arr.map(t=>`
+<div class="item ${t.done?"done":""}">
+<span>${t.done?"Completed":"Pending"} — ${esc(t.text)}</span>
+
+<div>
+${!t.done?
+`<button class="btn good" onclick="completeTask(${t.id})">Done</button>`
+:""}
+
+<button class="btn secondary"
+onclick="deleteTask(${t.id})">
+Delete
+</button>
+</div>
+</div>
+`).join("")
+:
+`<div class="empty">No tasks.</div>`;
+}
+
+/* ===========================
+   SMART OCR SCANNER
+=========================== */
+
+async function runOCR(event){
+
+let file=event.target.files[0];
+
+if(!file)return;
+
+let img=document.getElementById("scanImage");
+let status=document.getElementById("ocrStatus");
+let output=document.getElementById("ocrText");
+
+img.src=URL.createObjectURL(file);
+img.style.display="block";
+
+status.classList.remove("hide");
+status.textContent="Preparing image...";
+
+output.value="";
+
+try{
+
+/*
+Tesseract.js performs actual OCR.
+It reads printed text from the uploaded image.
+*/
+
+status.textContent="Reading page... 0%";
+
+let result=await Tesseract.recognize(
+file,
+"eng",
+{
+logger:m=>{
+if(m.status==="recognizing text"){
+status.textContent=
+"Reading page... "+Math.round(m.progress*100)+"%";
+}
+}
+}
+);
+
+let text=result.data.text.trim();
+
+if(!text){
+output.value="No readable text was detected. Try a clearer photo.";
+}
+else{
+
+/*
+Clean obvious OCR noise while keeping
+the actual page text.
+*/
+
+text=text
+.replace(/\r/g,"")
+.replace(/[ \t]+/g," ")
+.replace(/\n{3,}/g,"\n\n")
+.trim();
+
+output.value=text;
+status.textContent=
+"Finished. Detected approximately "+
+text.split(/\s+/).length+" words.";
+
+toast("Page successfully read");
+}
+
+}catch(err){
+
+console.error(err);
+
+status.textContent=
+"OCR failed. Try a clearer image.";
+
+toast("Could not read this image");
+}
+}
+
+function clearScanner(){
+
+document.getElementById("imageInput").value="";
+document.getElementById("scanImage").style.display="none";
+document.getElementById("ocrText").value="";
+document.getElementById("summaryBox").innerHTML="";
+document.getElementById("ocrStatus").classList.add("hide");
+}
+
+function saveOCR(){
+
+let text=document.getElementById("ocrText").value.trim();
+
+if(!text){
+toast("No text to save");
+return;
+}
+
+db.notes.unshift({
+id:Date.now(),
+title:"Scanned Page",
+subject:"Scanner",
+content:text,
+date:new Date().toLocaleString()
+});
+
+saveDB();
+
+toast("Scanned page saved as note");
+}
+
+function readOCR(){
+
+let text=document.getElementById("ocrText").value;
+
+if(!text){
+toast("Nothing to read");
+return;
+}
+
+if(!("speechSynthesis" in window)){
+toast("Text-to-speech unavailable");
+return;
+}
+
+speechSynthesis.cancel();
+
+let speech=new SpeechSynthesisUtterance(text);
+speech.rate=.9;
+
+speechSynthesis.speak(speech);
+}
+
+function speakOCR(){
+readOCR();
+}
+
+/* SIMPLE LOCAL REVISION SUMMARY */
+
+function makeSummary(){
+
+let text=document.getElementById("ocrText").value.trim();
+
+if(!text){
+toast("Scan a page first");
+return;
+}
+
+let sentences=text
+.split(/[.!?]\s+/)
+.filter(x=>x.length>35)
+.slice(0,8);
+
+let summary=sentences.map(x=>
+"• "+x.trim()
+).join("\n");
+
+document.getElementById("summaryBox").innerHTML=`
+<div class="card" style="margin-top:15px">
+<h3>Revision Points</h3>
+<p class="muted" style="white-space:pre-wrap;margin-top:10px">
+${esc(summary||text.substring(0,1000))}
+</p>
+
+<button class="btn" style="margin-top:12px"
+onclick="saveSummary()">
+Save Revision Notes
+</button>
+</div>
+`;
+}
+
+function saveSummary(){
+
+let box=document.querySelector("#summaryBox p");
+
+if(!box)return;
+
+db.notes.unshift({
+id:Date.now(),
+title:"Revision Summary",
+subject:"Revision",
+content:box.innerText,
+date:new Date().toLocaleString()
+});
+
+saveDB();
+toast("Revision summary saved");
+}
+
+/* ===========================
+   EXAMS + PYQ
+=========================== */
+
+const exams=[
+["JEE Main","Engineering"],
+["NEET","Medical"],
+["UPSC CSE","Civil Services"],
+["CUET","University Entrance"],
+["SSC CGL","Government"],
+["SSC CHSL","Government"],
+["CAT","Management"],
+["GATE","Engineering"],
+["CLAT","Law"],
+["NDA","Defence"]
+];
+
+function renderExams(){
+
+document.getElementById("examGrid").innerHTML=
+exams.map((e,i)=>`
+<div class="box exam-card" onclick="chooseExam(${i})">
+<div class="exam-icon">${e[0].split(" ")[0].charAt(0)}</div>
+<h3>${e[0]}</h3>
+<p class="muted">${e[1]}</p>
+</div>
+`).join("");
+}
+
+function chooseExam(index){
+
+let exam=exams[index][0];
+
+document.getElementById("examChooser").classList.add("hide");
+document.getElementById("yearChooser").classList.remove("hide");
+
+document.getElementById("chosenExam").textContent=
+exam+" Previous Year Questions";
+
+document.getElementById("yearGrid").innerHTML=
+Array.from({length:10},(_,i)=>2025-i)
+.map(year=>`
+<div class="box year-card"
+onclick="chooseYear('${esc(exam)}',${year})">
+<h2>${year}</h2>
+<p class="muted">PYQ</p>
+</div>
+`).join("");
+
+document.getElementById("pyqViewer").innerHTML="";
+}
+
+function backToExams(){
+
+document.getElementById("examChooser").classList.remove("hide");
+document.getElementById("yearChooser").classList.add("hide");
+}
+
+function chooseYear(exam,year){
+
+let key="pyq_"+exam+"_"+year;
+
+document.getElementById("pyqViewer").innerHTML=`
+<div class="card">
+
+<span class="badge">${esc(exam)}</span>
+
+<h2 style="margin-top:10px">${year} PYQ</h2>
+
+<p class="muted">
+Import your own ${year} question-paper PDF or image.
+The app can then keep it with your study workflow.
+</p>
+
+<div class="actions">
+
+<label class="btn">
+Import PYQ
+<input type="file"
+accept=".pdf,image/*"
+hidden
+onchange="importPYQ(event,'${esc(exam)}',${year})">
+</label>
+
+<button class="btn secondary"
+onclick="bookmark('${esc(key)}')">
+Bookmark
+</button>
+
+</div>
+
+<div id="pyqFile"></div>
+
+<div class="card" style="margin-top:15px">
+<h3>Important</h3>
+<p class="muted">
+The app does not embed full copyrighted question papers.
+You can add papers you have permission to use or obtain them
+from their official/public sources.
+</p>
+</div>
+
+</div>
+`;
+}
+
+function importPYQ(event,exam,year){
+
+let file=event.target.files[0];
+
+if(!file)return;
+
+document.getElementById("pyqFile").innerHTML=`
+<div class="item">
+<span>${esc(file.name)}</span>
+<span class="badge">${year}</span>
+</div>
+`;
+
+toast(year+" PYQ imported");
+}
+
+function bookmark(key){
+
+localStorage.setItem(key,"true");
+
+toast("PYQ bookmarked");
+}
+
+/* ===========================
+   QUIZ
+=========================== */
+
+const questions=[
+{
+q:"What is the SI unit of force?",
+o:["Joule","Newton","Watt","Pascal"],
+a:1
+},
+{
+q:"Which organ pumps blood?",
+o:["Lung","Heart","Kidney","Liver"],
+a:1
+},
+{
+q:"What is 15 × 6?",
+o:["80","90","100","120"],
+a:1
+},
+{
+q:"Which planet is called the Red Planet?",
+o:["Venus","Mars","Earth","Jupiter"],
+a:1
+},
+{
+q:"What is the chemical symbol for oxygen?",
+o:["Ox","O","C","H"],
+a:1
+},
+{
+q:"What is the square root of 144?",
+o:["10","11","12","14"],
+a:2
+}
+];
+
+let currentQ=0;
+let quizScore=0;
+
+function startQuiz(){
+
+currentQ=0;
+quizScore=0;
+showQuestion();
+}
+
+function showQuestion(){
+
+if(currentQ>=questions.length){
+
+document.getElementById("question").textContent=
+"Quiz complete. Your score: "+quizScore+"/"+questions.length;
+
+document.getElementById("options").innerHTML="";
+
+db.quizCorrect+=quizScore;
+db.quizTotal+=questions.length;
+
+saveDB();
+return;
+}
+
+let q=questions[currentQ];
+
+document.getElementById("quizScore").textContent=
+quizScore+"/"+currentQ;
+
+document.getElementById("question").textContent=q.q;
+
+document.getElementById("options").innerHTML=
+q.o.map((o,i)=>`
+<button class="option"
+onclick="answer(${i})">
+${esc(o)}
+</button>
+`).join("");
+}
+
+function answer(index){
+
+let q=questions[currentQ];
+
+document.querySelectorAll(".option").forEach((x,i)=>{
+x.disabled=true;
+
+if(i===q.a)x.classList.add("correct");
+if(i===index&&index!==q.a)x.classList.add("wrong");
+});
+
+if(index===q.a)quizScore++;
+
+currentQ++;
+
+setTimeout(showQuestion,600);
+}
+
+/* ===========================
+   FLASHCARDS
+=========================== */
+
+let flashIndex=0;
+let flipped=false;
+
+function newFlashcard(){
+
+let front=prompt("Question:");
+if(!front)return;
+
+let back=prompt("Answer:");
+if(!back)return;
+
+db.flashcards.push({front,back});
+
+saveDB();
+toast("Flashcard created");
+}
+
+function renderFlashcards(){
+
+if(!db.flashcards.length){
+
+document.getElementById("fcCounter").textContent="0 / 0";
+document.getElementById("fcFront").textContent="No flashcards yet";
+document.getElementById("fcBack").classList.add("hide");
+
+return;
+}
+
+flashIndex=Math.min(
+flashIndex,
+db.flashcards.length-1
+);
+
+flipped=false;
+
+let f=db.flashcards[flashIndex];
+
+document.getElementById("fcCounter").textContent=
+(flashIndex+1)+" / "+db.flashcards.length;
+
+document.getElementById("fcFront").textContent=f.front;
+
+document.getElementById("fcBack").textContent=f.back;
+
+document.getElementById("fcBack").classList.add("hide");
+}
+
+function flip(){
+
+if(!db.flashcards.length)return;
+
+flipped=!flipped;
+
+document.getElementById("fcBack")
+.classList.toggle("hide",!flipped);
+}
+
+function nextFlashcard(){
+
+if(!db.flashcards.length)return;
+
+flashIndex=
+(flashIndex+1)%db.flashcards.length;
+
+renderFlashcards();
+}
+
+/* ===========================
+   TIMER
+=========================== */
+
+let seconds=1500;
+let timer=null;
+
+function timerSet(minutes){
+
+pauseTimer();
+
+seconds=minutes*60;
+
+updateTimer();
+}
+
+function updateTimer(){
+
+let m=Math.floor(seconds/60);
+let s=seconds%60;
+
+document.getElementById("timerDisplay").textContent=
+String(m).padStart(2,"0")+":"+
+String(s).padStart(2,"0");
+}
+
+function startTimer(){
+
+if(timer)return;
+
+timer=setInterval(()=>{
+
+if(seconds<=0){
+
+pauseTimer();
+
+db.minutes+=25;
+
+recordStudyDay();
+
+saveDB();
+
+toast("Focus session completed");
+
+return;
+}
+
+seconds--;
+updateTimer();
+
+},1000);
+}
+
+function pauseTimer(){
+
+clearInterval(timer);
+timer=null;
+}
+
+function resetTimer(){
+
+pauseTimer();
+seconds=1500;
+updateTimer();
+}
+
+/* ===========================
+   PLANNER
+=========================== */
+
+function addPlan(){
+
+let date=document.getElementById("planDate").value;
+let subject=document.getElementById("planSubject").value.trim();
+let minutes=document.getElementById("planMinutes").value;
+
+if(!date||!subject||!minutes){
+
+toast("Fill all fields");
+return;
+}
+
+db.plans.push({
+id:Date.now(),
+date,
+subject,
+minutes
+});
+
+saveDB();
+
+toast("Study session added");
+}
+
+function renderPlans(){
+
+document.getElementById("plansList").innerHTML=
+db.plans.length?
+db.plans.map(p=>`
+<div class="item">
+<span>${p.date} — ${esc(p.subject)}</span>
+<span>${p.minutes} min
+<button class="btn secondary"
+onclick="deletePlan(${p.id})">
+Delete
+</button>
+</span>
+</div>
+`).join("")
+:
+`<div class="empty">No sessions planned.</div>`;
+}
+
+function deletePlan(id){
+
+db.plans=db.plans.filter(x=>x.id!==id);
+
+saveDB();
+}
+
+/* ===========================
+   STUDY ASSISTANT
+=========================== */
+
+function quickAI(text){
+
+document.getElementById("chatInput").value=text;
+
+sendChat();
+}
+
+function sendChat(){
+
+let input=document.getElementById("chatInput");
+
+let text=input.value.trim();
+
+if(!text)return;
+
+let chat=document.getElementById("chat");
+
+chat.innerHTML+=`
+<div class="msg user">${esc(text)}</div>
+`;
+
+let lower=text.toLowerCase();
+
+let reply="";
+
+if(lower.includes("plan")){
+
+reply=
+"Try this study structure: 25 minutes learning, 5 minutes break, 25 minutes practice, then 10 minutes active recall. Finish with 5 minutes reviewing mistakes.";
+
+}
+else if(lower.includes("revision")){
+
+reply=
+"Use active recall, spaced repetition, flashcards and PYQs. First identify weak chapters, practise them, then test yourself without looking at your notes.";
+
+}
+else if(lower.includes("explain")){
+
+reply=
+"Tell me the exact topic and I can help you understand it step-by-step. For example: photosynthesis, algebraic identities, force and pressure, or the circulatory system.";
+
+}
+else if(lower.includes("pyq")){
+
+reply=
+"Open PYQ Centre from the menu, select your exam and then choose a year from 2016–2025.";
+
+}
+else{
+
+reply=
+"I am your built-in study helper. Try asking for a study plan, revision strategy, PYQ practice, flashcard ideas, or an explanation of a topic.";
+
+}
+
+setTimeout(()=>{
+
+chat.innerHTML+=`
+<div class="msg ai">${esc(reply)}</div>
+`;
+
+chat.scrollTop=chat.scrollHeight;
+
+},250);
+
+input.value="";
+}
+
+/* ===========================
+   ANALYTICS
+=========================== */
+
+function recordStudyDay(){
+
+let today=new Date().toISOString().slice(0,10);
+
+db.history[today]=(db.history[today]||0)+1;
+
+if(db.lastStudy!==today){
+
+db.streak++;
+db.lastStudy=today;
+}
+}
+
+function renderAnalytics(){
+
+let accuracy=db.quizTotal?
+Math.round(db.quizCorrect/db.quizTotal*100):0;
+
+document.getElementById("aMinutes").textContent=db.minutes;
+document.getElementById("aNotes").textContent=db.notes.length;
+document.getElementById("aTasks").textContent=
+db.tasks.filter(x=>x.done).length;
+document.getElementById("aQuiz").textContent=accuracy+"%";
+
+let percent=Math.min(100,db.minutes/60*100);
+
+document.getElementById("analyticsBar").style.width=
+percent+"%";
+
+let calendar=document.getElementById("calendar");
+
+let now=new Date();
+
+let html="";
+
+for(let i=0;i<35;i++){
+
+let d=new Date();
+
+d.setDate(now.getDate()-34+i);
+
+let key=d.toISOString().slice(0,10);
+
+html+=`
+<div class="day ${db.history[key]?"study":""}">
+${d.getDate()}
+</div>
+`;
+}
+
+calendar.innerHTML=html;
+}
+
+/* ===========================
+   BACKUP
+=========================== */
+
+function exportData(){
+
+let blob=new Blob(
+[JSON.stringify(db,null,2)],
+{type:"application/json"}
+);
+
+let url=URL.createObjectURL(blob);
+
+let a=document.createElement("a");
+
+a.href=url;
+a.download="StudyOS-backup.json";
+a.click();
+
+URL.revokeObjectURL(url);
+
+toast("Backup downloaded");
+}
+
+function importData(){
+
+let input=document.createElement("input");
+
+input.type="file";
+input.accept=".json";
+
+input.onchange=e=>{
+
+let file=e.target.files[0];
+
+if(!file)return;
+
+let reader=new FileReader();
+
+reader.onload=()=>{
+
+try{
+
+db=JSON.parse(reader.result);
+
+saveDB();
+
+toast("Backup restored");
+
+}catch{
+
+toast("Invalid backup file");
+
+}
+
+};
+
+reader.readAsText(file);
+};
+
+input.click();
+}
+
+/* ===========================
+   CALCULATOR
+=========================== */
+
+function openCalculator(){
+
+document.getElementById("calcModal").classList.add("show");
+}
+
+function calculate(){
+
+let value=document.getElementById("calcInput").value;
+
+try{
+
+if(!/^[0-9+\-*/().%\s]+$/.test(value))
+throw new Error();
+
+let result=Function(
+'"use strict";return ('+value+')'
+)();
+
+document.getElementById("calcResult").textContent=
+"Result: "+result;
+
+}catch{
+
+document.getElementById("calcResult").textContent=
+"Invalid calculation";
+}
+}
+
+/* ===========================
+   SEARCH
+=========================== */
+
+function searchAll(){
+
+renderNotes();
+renderTasks();
+}
+
+/* ===========================
+   RENDER ALL
+=========================== */
+
+function renderAll(){
+
+renderDashboard();
+renderSubjects();
+renderNotes();
+renderTasks();
+renderFlashcards();
+renderPlans();
+renderAnalytics();
+}
+
+/* ===========================
+   INIT
+=========================== */
+
+if(localStorage.getItem("studyos_dark")==="true"){
+document.body.classList.add("dark");
+}
+
+document.getElementById("planDate").value=
+new Date().toISOString().slice(0,10);
+
+renderExams();
+renderAll();
+updateTimer();
+
+</script>
+
+</body>
+</html>
